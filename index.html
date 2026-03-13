@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EPS Vibe - Coach STEP Perso</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            touch-action: manipulation;
+            background-color: #f8fafc;
+        }
+
+        .slider-custom {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 12px;
+            border-radius: 99px;
+            background: #e2e8f0;
+            outline: none;
+        }
+
+        .slider-custom::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #6366f1;
+            cursor: pointer;
+            border: 4px solid white;
+            box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3);
+        }
+
+        .mobile-card {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .mobile-card.active {
+            border-color: #6366f1;
+            background-color: #eef2ff;
+            transform: scale(1.02);
+        }
+
+        .question-step {
+            display: none;
+        }
+
+        .question-step.active {
+            display: block;
+            animation: slideIn 0.2s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #6366f1;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .emoji-pop {
+            font-size: 3.5rem;
+            animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.5); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="pb-12 text-slate-900">
+
+    <header class="bg-white border-b border-slate-100 p-6 sticky top-0 z-50 mb-4">
+        <div class="max-w-md mx-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h1 class="text-sm font-black tracking-tight text-indigo-600 uppercase">Coach Step</h1>
+                <span id="step-counter" class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Initialisation</span>
+            </div>
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-5">
+
+        <!-- ETAPE 0 : CHOIX DU MOBILE -->
+        <section id="q-0" class="question-step active space-y-6">
+            <div class="text-left">
+                <h2 class="font-black text-2xl text-slate-800">Ton objectif ?</h2>
+                <p class="text-slate-500 text-sm font-bold mt-1">Sélectionne ton mobile pour aujourd'hui.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 gap-3">
+                <div onclick="setMobile('basse')" id="m-basse" class="mobile-card bg-white p-5 rounded-[2rem] border-2 border-slate-100 text-left flex items-center gap-4 shadow-sm">
+                    <span class="text-3xl">🍃</span>
+                    <div>
+                        <p class="font-black text-sm text-slate-900 uppercase">Santé / Bien-être</p>
+                        <p class="text-[10px] text-slate-500 font-bold uppercase">60-70% FCM (~120-140 bpm)</p>
+                    </div>
+                </div>
+                <div onclick="setMobile('modere')" id="m-modere" class="mobile-card bg-white p-5 rounded-[2rem] border-2 border-slate-100 text-left flex items-center gap-4 shadow-sm">
+                    <span class="text-3xl">⚡</span>
+                    <div>
+                        <p class="font-black text-sm text-slate-700 uppercase">Endurance</p>
+                        <p class="text-[10px] text-slate-500 font-bold uppercase">70-80% FCM (~140-160 bpm)</p>
+                    </div>
+                </div>
+                <div onclick="setMobile('haute')" id="m-haute" class="mobile-card bg-white p-5 rounded-[2rem] border-2 border-slate-100 text-left flex items-center gap-4 shadow-sm">
+                    <span class="text-3xl">🔥</span>
+                    <div>
+                        <p class="font-black text-sm text-slate-700 uppercase">Performance</p>
+                        <p class="text-[10px] text-slate-500 font-bold uppercase">80-90% FCM (+160 bpm)</p>
+                    </div>
+                </div>
+            </div>
+            <button onclick="goTo(1)" class="w-full bg-slate-900 text-white py-5 rounded-[2rem] font-black text-lg shadow-lg">Continuer</button>
+        </section>
+
+        <!-- ETAPE 1 : FRÉQUENCE CARDIAQUE -->
+        <section id="q-1" class="question-step space-y-6">
+            <div class="text-center py-2">
+                <span class="bg-red-100 text-red-600 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest text-center">Donnée Cœur</span>
+                <h2 class="font-black text-2xl text-slate-800 mt-4 leading-tight">Ta fréquence cardiaque ?</h2>
+                <p class="text-xs text-slate-400 font-bold uppercase mt-2">Mesurée immédiatement après l'effort</p>
+            </div>
+            
+            <div class="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm text-center">
+                <div class="flex items-center justify-center gap-3">
+                    <input type="number" id="fc-input" inputmode="numeric" placeholder="---" 
+                           class="w-32 text-center text-5xl font-black text-red-600 bg-transparent outline-none border-b-4 border-red-200 focus:border-red-500"
+                           onkeyup="handleFCInput(this, event)">
+                    <span class="text-xl font-black text-slate-400">BPM</span>
+                </div>
+            </div>
+            <button onclick="checkHeartRate()" class="w-full bg-red-600 text-white py-5 rounded-[2rem] font-black text-lg shadow-lg uppercase tracking-widest">Valider</button>
+        </section>
+
+        <!-- ETAPES SLIDERS (IDÉALEMENT GÉNÉRÉES DYNAMIQUEMENT POUR LE CODE) -->
+        <section id="q-2" class="question-step space-y-8">
+            <div class="text-center py-2"><h2 class="font-black text-2xl text-slate-800 mt-4 leading-tight">Ton état de souffle ?</h2></div>
+            <div class="flex justify-center h-20 items-center"><span id="emoji-2" class="emoji-pop text-6xl">😌</span></div>
+            <div class="bg-white p-6 rounded-[2.5rem] border border-slate-200 shadow-sm text-center">
+                <p id="label-2" class="font-black text-indigo-600 italic text-2xl mb-2">5/10</p>
+                <p id="desc-2" class="text-[13px] font-bold text-slate-600 leading-tight h-14 mb-4 flex items-center justify-center"></p>
+                <input type="range" id="val-2" min="0" max="10" value="5" class="slider-custom" oninput="update(2, 'cardio')">
+            </div>
+            <button onclick="goTo(3)" class="w-full bg-indigo-600 text-white py-5 rounded-[2rem] font-black text-lg shadow-lg">Suivant</button>
+        </section>
+
+        <section id="q-3" class="question-step space-y-8">
+            <div class="text-center py-2"><h2 class="font-black text-2xl text-slate-800 mt-4 leading-tight">Transpiration ?</h2></div>
+            <div class="flex justify-center h-20 items-center"><span id="emoji-3" class="emoji-pop text-6xl">🔋</span></div>
+            <div class="bg-white p-6 rounded-[2.5rem] border border-slate-200 shadow-sm text-center">
+                <p id="label-3" class="font-black text-indigo-600 italic text-2xl mb-2">5/10</p>
+                <p id="desc-3" class="text-[13px] font-bold text-slate-600 leading-tight h-14 mb-4 flex items-center justify-center"></p>
+                <input type="range" id="val-3" min="0" max="10" value="5" class="slider-custom" oninput="update(3, 'energie')">
+            </div>
+            <button onclick="goTo(4)" class="w-full bg-indigo-600 text-white py-5 rounded-[2rem] font-black text-lg shadow-lg">Suivant</button>
+        </section>
+
+        <section id="q-4" class="question-step space-y-8">
+            <div class="text-center py-2"><h2 class="font-black text-2xl text-slate-800 mt-4 leading-tight">Respect du rythme ?</h2></div>
+            <div class="flex justify-center h-20 items-center"><span id="emoji-4" class="emoji-pop text-6xl">🎵</span></div>
+            <div class="bg-white p-6 rounded-[2.5rem] border border-slate-200 shadow-sm text-center">
+                <p id="label-4" class="font-black text-emerald-600 italic text-2xl mb-2">5/10</p>
+                <p id="desc-4" class="text-[13px] font-bold text-slate-600 leading-tight h-14 mb-4 flex items-center justify-center"></p>
+                <input type="range" id="val-4" min="0" max="10" value="5" class="slider-custom" oninput="update(4, 'rythme')">
+            </div>
+            <button onclick="goTo(5)" class="w-full bg-emerald-600 text-white py-5 rounded-[2rem] font-black text-lg shadow-lg">Suivant</button>
+        </section>
+
+        <section id="q-5" class="question-step space-y-8">
+            <div class="text-center py-2"><h2 class="font-black text-2xl text-slate-800 mt-4 leading-tight">Qualité des appuis ?</h2></div>
+            <div class="flex justify-center h-20 items-center"><span id="emoji-5" class="emoji-pop text-6xl">👟</span></div>
+            <div class="bg-white p-6 rounded-[2.5rem] border border-slate-200 shadow-sm text-center">
+                <p id="label-5" class="font-black text-emerald-600 italic text-2xl mb-2">5/10</p>
+                <p id="desc-5" class="text-[13px] font-bold text-slate-600 leading-tight h-14 mb-4 flex items-center justify-center"></p>
+                <input type="range" id="val-5" min="0" max="10" value="5" class="slider-custom" oninput="update(5, 'appuis')">
+            </div>
+            <button onclick="goTo(6)" class="w-full bg-emerald-600 text-white py-5 rounded-[2rem] font-black text-lg shadow-lg">Suivant</button>
+        </section>
+
+        <section id="q-6" class="question-step space-y-8">
+            <div class="text-center py-2"><h2 class="font-black text-2xl text-slate-800 mt-4 leading-tight">Mouvement des bras ?</h2></div>
+            <div class="flex justify-center h-20 items-center"><span id="emoji-6" class="emoji-pop text-6xl">💪</span></div>
+            <div class="bg-white p-6 rounded-[2.5rem] border border-slate-200 shadow-sm text-center">
+                <p id="label-6" class="font-black text-orange-600 italic text-2xl mb-2">5/10</p>
+                <p id="desc-6" class="text-[13px] font-bold text-slate-600 leading-tight h-14 mb-4 flex items-center justify-center"></p>
+                <input type="range" id="val-6" min="0" max="10" value="5" class="slider-custom" oninput="update(6, 'bras')">
+            </div>
+            <button onclick="goTo(7)" class="w-full bg-orange-600 text-white py-5 rounded-[2rem] font-black text-lg shadow-lg">Suivant</button>
+        </section>
+
+        <section id="q-7" class="question-step space-y-8">
+            <div class="text-center py-2"><h2 class="font-black text-2xl text-slate-800 mt-4 leading-tight">Mémoire de l'enchaînement ?</h2></div>
+            <div class="flex justify-center h-20 items-center"><span id="emoji-7" class="emoji-pop text-6xl">🧠</span></div>
+            <div class="bg-white p-6 rounded-[2.5rem] border border-slate-200 shadow-sm text-center">
+                <p id="label-7" class="font-black text-orange-600 italic text-2xl mb-2">5/10</p>
+                <p id="desc-7" class="text-[13px] font-bold text-slate-600 leading-tight h-14 mb-4 flex items-center justify-center"></p>
+                <input type="range" id="val-7" min="0" max="10" value="5" class="slider-custom" oninput="update(7, 'memoire')">
+            </div>
+            <button onclick="analyserFinal()" class="w-full bg-slate-900 text-white py-5 rounded-[2rem] font-black text-lg shadow-lg">Terminer</button>
+        </section>
+
+        <!-- RESULTAT FINAL ÉTOFFÉ -->
+        <section id="resultat" class="question-step space-y-6 pb-20">
+            <div id="res-box" class="p-6 rounded-[2.5rem] text-center bg-white shadow-xl border border-slate-100">
+                <div id="res-icon" class="text-6xl mb-4">🏆</div>
+                <h3 class="text-2xl font-black text-slate-800">Diagnostic Éducatif</h3>
+                <p id="session-score" class="text-xs font-bold text-indigo-600 uppercase tracking-widest mt-1">Efficacité : --%</p>
+
+                <!-- JAUGE FC -->
+                <div class="mt-8 mb-6 px-2">
+                    <div class="flex justify-between text-[10px] font-black text-slate-400 uppercase mb-2">
+                        <span>Récupération</span>
+                        <span>Zone Cible</span>
+                        <span>Risque</span>
+                    </div>
+                    <div class="relative h-5 bg-slate-100 rounded-full border border-slate-200">
+                        <div id="fc-zone-target" class="absolute h-full bg-emerald-400 opacity-25 rounded-sm"></div>
+                        <div id="fc-marker" class="absolute top-[-4px] w-2 h-[28px] bg-red-600 rounded-full shadow-lg transition-all duration-1000"></div>
+                    </div>
+                    <p id="fc-status-label" class="text-xs font-black mt-3 text-slate-600"></p>
+                </div>
+
+                <!-- ANALYSE PAR BLOCS -->
+                <div class="text-left space-y-5 mt-10">
+                    
+                    <!-- BLOC 1 : CARDIOLOGIQUE -->
+                    <div class="border-l-4 border-indigo-500 pl-4 py-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xl">🫀</span>
+                            <h4 class="text-sm font-black uppercase text-indigo-900">Le Moteur (Physiologie)</h4>
+                        </div>
+                        <p id="diag-moteur" class="text-[13px] font-medium text-slate-600 leading-relaxed"></p>
+                    </div>
+
+                    <!-- BLOC 2 : TECHNIQUE -->
+                    <div class="border-l-4 border-emerald-500 pl-4 py-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xl">⚙️</span>
+                            <h4 class="text-sm font-black uppercase text-emerald-900">Le Pilotage (Technique)</h4>
+                        </div>
+                        <p id="diag-technique" class="text-[13px] font-medium text-slate-600 leading-relaxed"></p>
+                    </div>
+
+                    <!-- BLOC 3 : ENGAGEMENT -->
+                    <div class="border-l-4 border-orange-500 pl-4 py-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xl">🔥</span>
+                            <h4 class="text-sm font-black uppercase text-orange-900">La Puissance (Engagement)</h4>
+                        </div>
+                        <p id="diag-engagement" class="text-[13px] font-medium text-slate-600 leading-relaxed"></p>
+                    </div>
+
+                    <!-- CONSEIL FINAL -->
+                    <div id="regulation-card" class="mt-8 p-6 rounded-[2rem] bg-slate-900 text-white shadow-2xl">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-[10px] font-black uppercase tracking-widest text-indigo-300">Piste de Progrès</span>
+                            <span id="reg-tag" class="text-[9px] bg-white/20 px-2 py-0.5 rounded-full font-bold">NIVEAU +1</span>
+                        </div>
+                        <p id="reg-tip-title" class="font-black text-lg mb-2"></p>
+                        <p id="reg-tip-desc" class="text-sm text-indigo-100 leading-snug"></p>
+                    </div>
+                </div>
+
+                <button onclick="location.reload()" class="mt-10 w-full bg-slate-100 text-slate-500 py-4 rounded-full text-xs font-black uppercase tracking-widest">Nouvelle Séance</button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        let mobile = 'basse';
+        let userFC = 0;
+        
+        const ranges = {
+            basse: { min: 110, max: 140, label: "Santé", color: "#10b981", desc: "Favorise la circulation, le bien-être et la gestion du stress." },
+            modere: { min: 141, max: 165, label: "Endurance", color: "#3b82f6", desc: "Renforce le muscle cardiaque et la capacité pulmonaire sur le long terme." },
+            haute: { min: 166, max: 195, label: "Performance", color: "#ef4444", desc: "Développe la puissance maximale et la tolérance à l'effort intense." }
+        };
+
+        const data = {
+            cardio: {
+                texts: ["Repos.", "Très léger.", "Tranquille.", "Aisance.", "Actif.", "Soutenu.", "Intense.", "Très essoufflé.", "Limite.", "Rupture.", "Épuisement."]
+            },
+            energie: {
+                texts: ["Froid.", "Sec.", "Tiède.", "Chaleur.", "Humide.", "Sueur.", "Trempé.", "Bouillant.", "Vapeur.", "Extrême.", "Feu."]
+            },
+            rythme: {
+                texts: ["Aucun.", "Perdu.", "Décalé.", "Instable.", "Fragile.", "Rythmé.", "Précis.", "Automatique.", "Musique pure.", "Métronome.", "Maestro."]
+            },
+            appuis: {
+                texts: ["Dangereux.", "Incertain.", "Pied plat.", "Glissant.", "Moyen.", "Sûr.", "Centre step.", "Souple.", "Tonique.", "Parfait.", "Expert."]
+            },
+            bras: {
+                texts: ["Inertes.", "Hanches.", "Passifs.", "Timides.", "Actifs.", "Coudes hauts.", "Synchronisés.", "Grands.", "Toniques.", "Moteur.", "Total."]
+            },
+            memoire: {
+                texts: ["Oubli.", "Bloqué.", "Suiveur.", "Hésitant.", "Concentré.", "Fluide.", "Anticipé.", "Aisé.", "Maîtrisé.", "Réflexe.", "Instinctif."]
+            }
+        };
+
+        function setMobile(m) {
+            mobile = m;
+            document.querySelectorAll('.mobile-card').forEach(c => c.classList.remove('active', 'border-indigo-600', 'bg-indigo-50'));
+            const card = document.getElementById('m-'+m);
+            card.classList.add('active', 'border-indigo-600', 'bg-indigo-50');
+        }
+
+        function handleFCInput(el, event) {
+            if (event.key === 'Enter') checkHeartRate();
+        }
+
+        function checkHeartRate() {
+            const input = document.getElementById('fc-input');
+            const val = parseInt(input.value);
+            if (!val || val < 40 || val > 220) { input.classList.add('border-red-500'); return; }
+            userFC = val;
+            goTo(2);
+        }
+
+        function update(num, key) {
+            const val = document.getElementById('val-'+num).value;
+            document.getElementById('label-'+num).innerText = val + '/10';
+            document.getElementById('desc-'+num).innerText = data[key].texts[val];
+            document.getElementById('emoji-'+num).innerText = ["😴","😌","🙂","😊","🏃","😥","😰","🥵","😵","🆘","🔥"][val] || "✨";
+        }
+
+        function goTo(target) {
+            document.querySelectorAll('.question-step').forEach(s => s.classList.remove('active'));
+            let targetId = (target === 'resultat') ? 'resultat' : 'q-' + target;
+            document.getElementById(targetId).classList.add('active');
+            document.getElementById('progress-fill').style.width = (target / 8 * 100) + '%';
+            document.getElementById('step-counter').innerText = target === 'resultat' ? 'BILAN' : `ÉTAPE ${target}/7`;
+            
+            const mapping = {2:'cardio', 3:'energie', 4:'rythme', 5:'appuis', 6:'bras', 7:'memoire'};
+            if(mapping[target]) update(target, mapping[target]);
+            if(target === 1) setTimeout(() => document.getElementById('fc-input').focus(), 300);
+        }
+
+        function analyserFinal() {
+            const v = {
+                cardio: parseInt(document.getElementById('val-2').value),
+                energie: parseInt(document.getElementById('val-3').value),
+                rythme: parseInt(document.getElementById('val-4').value),
+                appuis: parseInt(document.getElementById('val-5').value),
+                bras: parseInt(document.getElementById('val-6').value),
+                memoire: parseInt(document.getElementById('val-7').value)
+            };
+
+            goTo('resultat');
+            const range = ranges[mobile];
+            
+            // JAUGE FC
+            const marker = document.getElementById('fc-marker');
+            const targetZone = document.getElementById('fc-zone-target');
+            let pos = ((userFC - 40) / 160) * 100;
+            marker.style.left = Math.max(0, Math.min(100, pos)) + '%';
+            targetZone.style.left = ((range.min - 40) / 160 * 100) + '%';
+            targetZone.style.width = ((range.max - range.min) / 160 * 100) + '%';
+
+            // --- PILIER 1 : MOTEUR (FC + SOUFFLE) ---
+            const diagMoteur = document.getElementById('diag-moteur');
+            if (userFC < range.min) {
+                diagMoteur.innerHTML = `<strong>Sous-entraînement :</strong> Ta FC (${userFC} bpm) est trop basse pour l'objectif ${range.label}. Ton corps ne s'adapte pas car l'effort est trop confortable. Pour progresser, tu dois sortir de cette zone de confort.`;
+            } else if (userFC > range.max) {
+                diagMoteur.innerHTML = `<strong>Sur-entraînement :</strong> Attention, à ${userFC} bpm, tu es en zone rouge. Ton souffle (${v.cardio}/10) indique une dette d'oxygène. Tu risques l'épuisement rapide au lieu de construire ton endurance.`;
+            } else {
+                diagMoteur.innerHTML = `<strong>Équilibre Parfait :</strong> Ton cœur bat à ${userFC} bpm, pile dans la zone ${range.label}. C'est l'intensité idéale pour transformer ton corps et améliorer tes capacités respiratoires sans te mettre en danger.`;
+            }
+
+            // --- PILIER 2 : TECHNIQUE (RYTHME + APPUIS) ---
+            const diagTechnique = document.getElementById('diag-technique');
+            const techScore = (v.rythme + v.appuis) / 2;
+            if (techScore < 5) {
+                diagTechnique.innerHTML = `<strong>Sécurité Alerte :</strong> Tes appuis sont fragiles. En STEP, un pied mal posé fatigue les articulations. Travaille la pose du talon au centre du plateau avant de vouloir accélérer.`;
+            } else if (techScore < 8) {
+                diagTechnique.innerHTML = `<strong>En progression :</strong> Tu maîtrises globalement le rythme, mais la fatigue altère parfois la précision. Reste concentré sur le "Beat" pour économiser ton énergie par une gestuelle plus fluide.`;
+            } else {
+                diagTechnique.innerHTML = `<strong>Expertise Motrice :</strong> Ta coordination est excellente. Tes appuis sont sûrs et ton sens du rythme permet une pratique "automatique" qui libère ton esprit pour le style.`;
+            }
+
+            // --- PILIER 3 : ENGAGEMENT (BRAS + MÉMOIRE) ---
+            const diagEngagement = document.getElementById('diag-engagement');
+            if (v.bras < 5) {
+                diagEngagement.innerHTML = `<strong>Potentiel Inexploité :</strong> Tes bras restent trop passifs. Intégrer les bras permet d'augmenter la dépense énergétique de 20% et stabilise ton équilibre sur le step.`;
+            } else {
+                diagEngagement.innerHTML = `<strong>Engagement Total :</strong> L'utilisation des bras combinée à une bonne mémoire de l'enchaînement montre que tu es maître de ton effort. Ton corps entier participe à l'exercice.`;
+            }
+
+            // --- RÉGULATION & CONSEILS ---
+            const regTitle = document.getElementById('reg-tip-title');
+            const regDesc = document.getElementById('reg-tip-desc');
+            const regTag = document.getElementById('reg-tag');
+
+            if (userFC < range.min) {
+                regTitle.innerText = "Augmenter l'amplitude";
+                regDesc.innerText = "Pour atteindre ta zone cible, lève plus les genoux et exagère le mouvement des bras au-dessus des épaules. Utilise toute la surface du step.";
+                regTag.innerText = "INTENSITÉ +";
+            } else if (userFC > range.max) {
+                regTitle.innerText = "Simplifier pour réguler";
+                regDesc.innerText = "Ton cœur s'emballe. Supprime les mouvements de bras et réduis l'amplitude des pas. Concentre-toi sur une respiration profonde et régulière.";
+                regTag.innerText = "SÉCURITÉ";
+            } else if (techScore < 7) {
+                regTitle.innerText = "Focus sur la précision";
+                regDesc.innerText = "Ton cardio est bon, mais la technique décroche. Ralentis mentalement : assure chaque pose de pied bien à plat au milieu du plateau.";
+                regTag.innerText = "TECHNIQUE";
+            } else {
+                regTitle.innerText = "Complexité et Style";
+                regDesc.innerText = "Tout est au vert ! Lance-toi un défi : ajoute des rotations ou crée une variante plus complexe sur le deuxième bloc de l'enchaînement.";
+                regTag.innerText = "CRÉATIVITÉ";
+            }
+
+            // SCORE FINAL
+            let efficiency = (userFC >= range.min && userFC <= range.max ? 40 : 15);
+            efficiency += (v.rythme + v.appuis + v.bras + v.memoire) * 1.5;
+            document.getElementById('session-score').innerText = `Efficacité de séance : ${Math.round(efficiency)}%`;
+            document.getElementById('fc-status-label').innerText = (userFC >= range.min && userFC <= range.max) ? "Cœur en zone de travail optimal" : "Cœur hors zone cible";
+        }
+
+        window.onload = () => goTo(0);
+    </script>
+</body>
+</html>
